@@ -38,9 +38,32 @@ Run `Restore.cmd` and sign in again to restore saved values from before the firs
 
 للتراجع شغّل `Restore.cmd` ثم سجّل الدخول مجددًا. تحتفظ الترقية بنسختك الاحتياطية وتضيف إليها القيم الأصلية للإعدادات الجديدة. يمكنك إزالة البرنامجين من إعدادات التطبيقات في ويندوز. يحتفظ Defender والجدار الناري وتحديثات ويندوز بإعداداتها الحالية. يختلف أثر التويك على استهلاك الرام والفريمات حسب البرامج واللعبة.
 
+## Profiles · مجموعات التعديل
+
+`Apply.cmd` applies the first four groups and runs the first-use installers. With `Customize.cmd`, type **y** for each group you want to apply. Skipping a group keeps its current values. Customize runs settings only. `Restore.cmd` restores all saved groups. Some suggestions and shell preferences depend on your Windows build.
+
+يشغّل `Apply.cmd` أول أربع مجموعات ويثبّت البرنامجين عند أول استخدام. للتخصيص افتح `Customize.cmd` وأدخل **y** أمام المجموعة المطلوبة. تجاوز المجموعة يُبقي إعدادها الحالي. التخصيص يغيّر الإعدادات فقط، و`Restore.cmd` يستعيد القيم المحفوظة لكل المجموعات. تختلف بعض اقتراحات ويندوز وتفضيلات الواجهة حسب إصدار النظام.
+
+| Group | What it changes | التغيير |
+| --- | --- | --- |
+| Gaming | Game Mode and game capture | تفعيل وضع الألعاب وإيقاف تسجيل اللعب |
+| Background | Store apps, Edge preloading and background mode, automatic restart of eligible apps after sign-in | تقييد خلفية تطبيقات المتجر وEdge وإيقاف إعادة فتح التطبيقات المؤهلة تلقائيًا عند الدخول |
+| Desktop | Transparency, taskbar animations, Task View button and taskbar search box. Win+Tab and Win+S still work. | تقليل المؤثرات وإخفاء زر عرض المهام ومربع البحث. تقدر تستخدم Win+Tab وWin+S |
+| Suggestions | Explorer promotions, Start recommendations, tips, welcome content, suggested app installs and setup reminders | تقليل عروض المستكشف وتوصيات ابدأ والتلميحات ومحتوى الترحيب وتثبيت التطبيقات المقترحة وتذكيرات الإعداد |
+| Privacy | Advertising ID, tailored experiences and implicit typing and ink learning | إيقاف معرّف الإعلانات والتجارب المخصصة والتعلّم الضمني من الكتابة والقلم |
+| Explorer | Show file extensions, open This PC, hide recent files and frequent folders from Home | إظهار امتدادات الملفات وفتح هذا الكمبيوتر وإخفاء الملفات الأخيرة والمجلدات المتكررة من الرئيسية |
+
+`Measure.cmd` also lists the ten processes with the largest working sets. Shared memory can appear in more than one row.
+
+يعرض `Measure.cmd` أيضًا أعلى عشر عمليات بحسب الذاكرة المقيمة. قد تظهر الصفحات المشتركة في أكثر من عملية.
+
 ## References · المراجع
 
 - [Microsoft Edge startup boost policy](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/startupboostenabled)
 - [Microsoft Edge background mode policy](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/backgroundmodeenabled)
 - [rustyfiles 1.3.5](https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.5)
 - [Argus 0.10.0](https://github.com/Ray-lea/Argus/releases/tag/v0.10.0)
+
+- [Win11Debloat feature list](https://github.com/Raphire/Win11Debloat#features)
+- [WinUtil tweak catalog](https://github.com/ChrisTitusTech/winutil/blob/main/config/tweaks.json)
+- [Optimizer feature list](https://github.com/hellzerg/optimizer)
