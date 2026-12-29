@@ -1,4 +1,4 @@
-param([ValidateSet('Apply','Restore','Measure')]$Mode='Apply')
+param([ValidateSet('Apply','Restore','Measure','Customize')]$Mode='Apply')
 $ErrorActionPreference='Stop'
 $os=Get-CimInstance Win32_OperatingSystem
 if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) { throw 'Windows 11 required.' }
@@ -7,22 +7,70 @@ function Show-Memory {
     'Used physical memory: {0:N0} MiB | Available: {1:N0} MiB' -f (($sample.TotalVisibleMemorySize-$sample.FreePhysicalMemory)/1024),($sample.FreePhysicalMemory/1024)
 }
 Show-Memory
-if ($Mode -eq 'Measure') { return }
+if ($Mode -eq 'Measure') {
+    'Processes with the largest working sets (shared pages can appear in multiple processes):'
+    Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 ProcessName,Id,@{Name='WorkingSetMiB';Expression={[math]::Round($_.WorkingSet64 / 1MB)}} | Format-Table -AutoSize
+    return
+}
 $root=Join-Path $env:LOCALAPPDATA 'Ramiq11'
 New-Item -ItemType Directory -Force $root | Out-Null
 $lock=[IO.File]::Open((Join-Path $root 'run.lock'),'OpenOrCreate','ReadWrite','None')
 try {
     $snapshot=Join-Path $root 'settings.xml'
-    $settings=@(
-        @('Software\Policies\Microsoft\Edge','StartupBoostEnabled',0)
-        @('Software\Policies\Microsoft\Edge','BackgroundModeEnabled',0)
-        @('Software\Microsoft\GameBar','AutoGameModeEnabled',1)
-        @('System\GameConfigStore','GameDVR_Enabled',0)
-        @('Software\Microsoft\Windows\CurrentVersion\GameDVR','AppCaptureEnabled',0)
-        @('Software\Microsoft\Windows\CurrentVersion\Themes\Personalize','EnableTransparency',0)
-        @('Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced','TaskbarAnimations',0)
-        @('Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications','GlobalUserDisabled',1)
-    )
+    $current='Software\Microsoft\Windows\CurrentVersion'
+    $advanced="$current\Explorer\Advanced"
+    $content="$current\ContentDeliveryManager"
+    $groups=[ordered]@{
+        Gaming=@(
+            @('Software\Microsoft\GameBar','AutoGameModeEnabled',1)
+            @('System\GameConfigStore','GameDVR_Enabled',0)
+            @("$current\GameDVR",'AppCaptureEnabled',0)
+        )
+        Background=@(
+            @('Software\Policies\Microsoft\Edge','StartupBoostEnabled',0)
+            @('Software\Policies\Microsoft\Edge','BackgroundModeEnabled',0)
+            @("$current\BackgroundAccessApplications",'GlobalUserDisabled',1)
+            @("$current\Winlogon",'RestartApps',0)
+        )
+        Desktop=@(
+            @("$current\Themes\Personalize",'EnableTransparency',0)
+            @($advanced,'TaskbarAnimations',0)
+            @($advanced,'ShowTaskViewButton',0)
+            @("$current\Search",'SearchboxTaskbarMode',0)
+        )
+        Suggestions=@(
+            @($advanced,'ShowSyncProviderNotifications',0)
+            @($advanced,'Start_IrisRecommendations',0)
+            @($content,'SoftLandingEnabled',0)
+            @($content,'SubscribedContent-338389Enabled',0)
+            @($content,'SubscribedContent-310093Enabled',0)
+            @($content,'SilentInstalledAppsEnabled',0)
+            @("$current\UserProfileEngagement",'ScoobeSystemSettingEnabled',0)
+        )
+        Privacy=@(
+            @("$current\AdvertisingInfo",'Enabled',0)
+            @("$current\Privacy",'TailoredExperiencesWithDiagnosticDataEnabled',0)
+            @('Software\Microsoft\InputPersonalization','RestrictImplicitTextCollection',1)
+            @('Software\Microsoft\InputPersonalization','RestrictImplicitInkCollection',1)
+        )
+        Explorer=@(
+            @($advanced,'HideFileExt',0)
+            @($advanced,'LaunchTo',1)
+            @("$current\Explorer",'ShowRecent',0)
+            @("$current\Explorer",'ShowFrequent',0)
+        )
+    }
+    $selected=@('Gaming','Background','Desktop','Suggestions')
+    if ($Mode -eq 'Customize') {
+        'Select the groups to APPLY. Skipped groups keep their current values.'
+        $selected=@(foreach ($group in $groups.Keys) {
+            if ((Read-Host "Apply $group settings? [y/N]") -match '^(y|yes)$') { $group }
+        })
+        if (!$selected.Count) { 'No changes selected.'; return }
+    }
+    $settings=@(foreach ($group in $selected) {
+        foreach ($setting in $groups[$group]) { ,$setting }
+    })
     if ($Mode -eq 'Restore') {
         if (Test-Path $snapshot) {
             foreach ($entry in (Import-Clixml $snapshot)) {
@@ -64,6 +112,7 @@ try {
         $key=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($s[0])
         try { $key.SetValue($s[1],$s[2],'DWord') } finally { $key.Dispose() }
     }
+    if ($Mode -eq 'Customize') { 'Selected settings applied. Sign out and back in.'; return }
     $arch=$env:PROCESSOR_ARCHITEW6432
     if (!$arch) {$arch=$env:PROCESSOR_ARCHITECTURE}
     switch ($arch) {
