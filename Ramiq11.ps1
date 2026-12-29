@@ -14,6 +14,8 @@ $lock=[IO.File]::Open((Join-Path $root 'run.lock'),'OpenOrCreate','ReadWrite','N
 try {
     $snapshot=Join-Path $root 'settings.xml'
     $settings=@(
+        @('Software\Policies\Microsoft\Edge','StartupBoostEnabled',0)
+        @('Software\Policies\Microsoft\Edge','BackgroundModeEnabled',0)
         @('Software\Microsoft\GameBar','AutoGameModeEnabled',1)
         @('System\GameConfigStore','GameDVR_Enabled',0)
         @('Software\Microsoft\Windows\CurrentVersion\GameDVR','AppCaptureEnabled',0)
@@ -31,12 +33,20 @@ try {
                 } finally { $key.Dispose() }
             }
             Remove-Item $snapshot
+            if (Test-Path "$snapshot.previous") { Remove-Item "$snapshot.previous" }
         }
         'Restored. Sign out and back in.'
         return
     }
-    if (!(Test-Path $snapshot)) {
-        $entries=foreach ($s in $settings) {
+    $saved=@()
+    if (Test-Path $snapshot) { $saved=@(Import-Clixml $snapshot) }
+    $missing=@(foreach ($s in $settings) {
+        if (!($saved | Where-Object { $_.Path -eq $s[0] -and $_.Name -eq $s[1] })) {
+            ,$s
+        }
+    })
+    if ($missing.Count) {
+        $entries=foreach ($s in $missing) {
             $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($s[0])
             try {
                 $exists=$key -and ($key.GetValueNames() -contains $s[1])
@@ -45,8 +55,10 @@ try {
                     Kind=if ($exists) {$key.GetValueKind($s[1]).ToString()} }
             } finally { if ($key) {$key.Dispose()} }
         }
-        $entries | Export-Clixml "$snapshot.tmp"
-        Move-Item "$snapshot.tmp" $snapshot
+        ($saved + @($entries)) | Export-Clixml "$snapshot.tmp"
+        if (Test-Path $snapshot) {
+            [IO.File]::Replace("$snapshot.tmp",$snapshot,"$snapshot.previous")
+        } else { Move-Item "$snapshot.tmp" $snapshot }
     }
     foreach ($s in $settings) {
         $key=[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($s[0])
