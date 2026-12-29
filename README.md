@@ -57,6 +57,16 @@ Run `Restore.cmd` and sign in again to restore saved values from before the firs
 
 يعرض `Measure.cmd` أيضًا أعلى عشر عمليات بحسب الذاكرة المقيمة. قد تظهر الصفحات المشتركة في أكثر من عملية.
 
+## Game session · جلسة اللعب
+
+Open `GameSession.cmd`. Options 1–3 test latency and manage a temporary 1 Mbps outbound limit for OneDrive.exe. Run as administrator only for options 2 and 3. The limit expires at restart. Compare the same game server while OneDrive is uploading. Some servers filter ICMP. Game telemetry gives a better view of actual match latency.
+
+شغّل `GameSession.cmd`. الخيار 1 يقيس البنق وفقد الحزم إلى عنوان سيرفر تختاره. الخيار 2 يحدّ رفع OneDrive إلى 1 ميغابت/ثانية حتى ما يزاحم اللعبة إذا كان الرفع عندك مشغولًا. الخيار 3 يلغي الحد، ويزول أيضًا بعد إعادة التشغيل. شغّل الملف كمسؤول للخيارين 2 و3 فقط. كرّر القياس على نفس السيرفر أثناء الرفع وقارن ببنق اللعبة؛ بعض السيرفرات تحجب ICMP.
+
+Options 4 and 5 apply and restore **NVIDIA Digital Vibrance** on the selected NVIDIA-driven display using the installed 64-bit driver. The preset uses 30% of the available range above neutral. Use it in SDR. Select the same display for restore before rearranging screens. HDR, brightness and gamma keep their current values. For a supported game, enable NVIDIA Reflex in the game's graphics settings to reduce render latency.
+
+الخيار 4 يرفع تشبّع الألوان من تعريف NVIDIA للشاشة المختارة بمقدار 30٪ من المسافة بين القيمة المحايدة والقصوى. استخدمه في SDR، واختر 5 على الشاشة نفسها لاسترجاع لونك الأصلي قبل تغيير ترتيب الشاشات. يتطلب تعريف NVIDIA يدعم التحكم بألوان تلك الشاشة. يعطي ألوانًا أغنى، أما عمق السواد فيعتمد على لوحة الشاشة. وفي الألعاب الداعمة تقدر تفعّل NVIDIA Reflex من داخل اللعبة لتقليل تأخر الاستجابة للرسم.
+
 ## References · المراجع
 
 - [Microsoft Edge startup boost policy](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/startupboostenabled)
