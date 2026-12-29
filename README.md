@@ -2,6 +2,12 @@
 
 [Download from Releases · تحميل الإصدار](https://github.com/duskvein1/Ramiq11/releases/latest)
 
+## OneDrive · إزالة OneDrive
+
+**Apply.cmd removes the OneDrive desktop sync client by default.** For removal alone, run `RemoveOneDrive.cmd`. Finish pending uploads first. Download any online-only files you want to open offline. Removal stops syncing, including synced Desktop and Documents folders. Cloud files remain accessible on OneDrive online. A machine-wide installation may prompt for administrator approval and removal affects other users. To resume sync, reinstall Microsoft OneDrive and sign in. Restore.cmd restores tweak settings only. The optional upload limit in GameSession.cmd applies only while the client is installed.
+
+**يشيل Apply.cmd تطبيق مزامنة OneDrive تلقائيًا.** للحذف وحده شغّل `RemoveOneDrive.cmd`. انتظر اكتمال أي رفع معلّق، ونزّل الملفات اللي تحتاج تفتحها بدون إنترنت. تتوقف المزامنة بما فيها سطح المكتب والمستندات إذا كانت مربوطة بالحساب. ملفات السحابة تظل متاحة على موقع OneDrive. إذا كان التثبيت لكل مستخدمي الجهاز، قد يطلب ويندوز صلاحية مسؤول وتشمل الإزالة بقية المستخدمين. لاستئناف المزامنة أعد تثبيت Microsoft OneDrive وسجّل الدخول. يرجع Restore.cmd إعدادات التويك فقط.
+
 ## English
 
 Ramiq11 applies reversible gaming and background activity settings to the current Windows 11 user on x64 and ARM64.
