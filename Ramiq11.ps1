@@ -1,7 +1,38 @@
-param([ValidateSet('Apply','Restore','Measure','Customize')]$Mode='Apply')
+param([ValidateSet('Apply','Restore','Measure','Customize','RemoveOneDrive')]$Mode='Apply')
 $ErrorActionPreference='Stop'
 $os=Get-CimInstance Win32_OperatingSystem
 if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000) { throw 'Windows 11 required.' }
+function Get-OneDriveInstall {
+    $roots=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+             'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+             'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+    foreach ($rootKey in $roots) {
+        if (Test-Path $rootKey) {
+            Get-ItemProperty "$rootKey\*" | Where-Object DisplayName -eq 'Microsoft OneDrive'
+        }
+    }
+}
+function Remove-OneDriveClient {
+    $session=(Get-Process -Id $PID).SessionId
+    $running=@(Get-Process -Name OneDrive -ErrorAction SilentlyContinue | Where-Object SessionId -eq $session)
+    $installed=@(Get-OneDriveInstall)
+    if ($installed.Count -or $running.Count) {
+        $winget=Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue
+        if (!$winget) { throw 'Install or update Microsoft App Installer, then retry OneDrive removal.' }
+        Write-Host 'Stopping Microsoft OneDrive and uninstalling the sync client...'
+        $running | Stop-Process -Force
+        & $winget.Source uninstall --id Microsoft.OneDrive --exact --source winget --accept-source-agreements
+        if ($LASTEXITCODE -ne 0) { throw "OneDrive uninstall failed (winget exit $LASTEXITCODE). Retry after resolving the installer message." }
+    }
+    $remaining=@(Get-OneDriveInstall)
+    $active=@(Get-Process -Name OneDrive -ErrorAction SilentlyContinue | Where-Object SessionId -eq $session)
+    if ($remaining.Count -or $active.Count) { throw 'OneDrive is still registered or running. Complete any Windows installer prompt and retry.' }
+    $run='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    if ((Test-Path $run) -and ((Get-Item $run).GetValueNames() -contains 'OneDrive')) {
+        Remove-ItemProperty $run -Name OneDrive
+    }
+    Write-Host 'OneDrive desktop sync client is absent. Its startup entry is cleared.'
+}
 function Show-Memory {
     $sample=Get-CimInstance Win32_OperatingSystem
     'Used physical memory: {0:N0} MiB | Available: {1:N0} MiB' -f (($sample.TotalVisibleMemorySize-$sample.FreePhysicalMemory)/1024),($sample.FreePhysicalMemory/1024)
@@ -16,6 +47,8 @@ $root=Join-Path $env:LOCALAPPDATA 'Ramiq11'
 New-Item -ItemType Directory -Force $root | Out-Null
 $lock=[IO.File]::Open((Join-Path $root 'run.lock'),'OpenOrCreate','ReadWrite','None')
 try {
+    if ($Mode -in @('Apply','RemoveOneDrive')) { Remove-OneDriveClient }
+    if ($Mode -eq 'RemoveOneDrive') { return }
     $snapshot=Join-Path $root 'settings.xml'
     $current='Software\Microsoft\Windows\CurrentVersion'
     $advanced="$current\Explorer\Advanced"
